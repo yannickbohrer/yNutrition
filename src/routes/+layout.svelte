@@ -6,6 +6,7 @@
 	import Toasts from '#lib/components/Toasts.svelte';
 	import AddSheet from '#lib/components/AddSheet.svelte';
 	import PortionPicker from '#lib/components/PortionPicker.svelte';
+	import KcalSheet from '#lib/components/KcalSheet.svelte';
 	import { app } from '#lib/stores/app.svelte.ts';
 	import { setLang, i18n } from '#lib/i18n/index.svelte.ts';
 	import { todayLocal } from '#lib/dates.ts';
@@ -52,5 +53,6 @@
 	<TabBar />
 	<AddSheet />
 	<PortionPicker />
+	<KcalSheet />
 {/if}
 <Toasts />

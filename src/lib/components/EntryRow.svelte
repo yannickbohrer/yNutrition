@@ -7,6 +7,7 @@
 	import { app } from '#lib/stores/app.svelte.ts';
 	import { KJ_PER_KCAL } from '#lib/nutrition.ts';
 	import { viewport } from '#lib/stores/viewport.svelte.ts';
+	import { entryName } from '#lib/logging.ts';
 
 	let {
 		entry,
@@ -122,11 +123,15 @@
 		<span class="visually-hidden">{t('a11y.openEntry', { name: '' })}</span>
 		<span class="time tabular">{entry.time}</span>
 		<span class="grow">
-			<span class="row-title">{entry.name}</span>
+			<span class="row-title">{entryName(entry)}</span>
 			<span class="row-sub">
-				<SourceBadge source={entry.source} />
-				<span class="tabular">{fmt(entry.amount, 1)} {entry.basis}</span>
-				{#if entry.brand}<span>· {entry.brand}</span>{/if}
+				{#if entry.basis === 'kcal'}
+					<span>{t('kcalEntry.caloriesOnly')}</span>
+				{:else}
+					<SourceBadge source={entry.source} />
+					<span class="tabular">{fmt(entry.amount, 1)} {entry.basis}</span>
+					{#if entry.brand}<span>· {entry.brand}</span>{/if}
+				{/if}
 			</span>
 		</span>
 		<span class="kcal tabular">{energy === null ? '–' : fmt(energy)}<small> {unit}</small></span>

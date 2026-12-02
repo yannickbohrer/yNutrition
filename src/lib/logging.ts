@@ -1,6 +1,6 @@
 /** Client-side flows shared by several screens. */
 import { api } from './api';
-import { bumpData, openPicker, toast } from './stores/ui.svelte';
+import { bumpData, openKcalSheet, openPicker, toast } from './stores/ui.svelte';
 import { t } from './i18n/index.svelte';
 import type { EntryDTO, FoodDTO } from './types';
 import { scaleNutrients } from './nutrition';
@@ -27,6 +27,11 @@ export async function logFood(
 
 /** Edit an entry via the picker (amount, time, date). */
 export async function editEntry(entry: EntryDTO): Promise<EntryDTO | null> {
+	if (entry.basis === 'kcal') {
+		// calories only: no food and no portions, just the number
+		openKcalSheet(entry.date, entry);
+		return null;
+	}
 	let food: FoodDTO;
 	if (entry.foodId !== null) {
 		try {
@@ -41,7 +46,7 @@ export async function editEntry(entry: EntryDTO): Promise<EntryDTO | null> {
 		nutrients: entry.per100,
 		partial: entry.partial,
 		name: entry.name,
-		basis: entry.basis
+		basis: entry.basis === 'ml' ? 'ml' : 'g'
 	};
 	const kcal = scaleNutrients(entry.per100, entry.amount).energy_kcal ?? 0;
 	const res = await openPicker({
@@ -67,7 +72,7 @@ function fallbackFood(e: EntryDTO): FoodDTO {
 		nameDe: e.name,
 		nameEn: null,
 		brand: e.brand,
-		basis: e.basis,
+		basis: e.basis === 'ml' ? 'ml' : 'g',
 		kcal: e.per100.energy_kcal ?? null,
 		favorite: false,
 		incomplete: false,
@@ -83,4 +88,9 @@ function fallbackFood(e: EntryDTO): FoodDTO {
 		editable: false,
 		deleted: true
 	};
+}
+
+/** Display name of an entry: a calories-only entry without a label gets a default name. */
+export function entryName(e: Pick<EntryDTO, 'name' | 'basis'>): string {
+	return e.basis === 'kcal' && !e.name ? t('kcalEntry.defaultName') : e.name;
 }

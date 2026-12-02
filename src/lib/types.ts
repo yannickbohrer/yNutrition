@@ -3,6 +3,8 @@ import type { NutrientKey, Nutrients } from './nutrients';
 
 export type FoodSourceId = 'swissfcd' | 'off' | 'usda' | 'custom' | 'recipe';
 export type Basis = 'g' | 'ml';
+/** A log entry's amount is in g or ml, or in kcal for an entry logged as calories only. */
+export type EntryBasis = Basis | 'kcal';
 export type Lang = 'de' | 'en';
 export type EnergyUnit = 'kcal' | 'kJ';
 
@@ -55,7 +57,7 @@ export interface EntryDTO {
 	foodId: number | null;
 	name: string;
 	brand: string | null;
-	basis: Basis;
+	basis: EntryBasis;
 	amount: number;
 	/** scaled to `amount` */
 	nutrients: Nutrients;

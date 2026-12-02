@@ -12,16 +12,19 @@
 	import { api, type Suggestions } from '#lib/api.ts';
 	import { t } from '#lib/i18n/index.svelte.ts';
 	import { app } from '#lib/stores/app.svelte.ts';
-	import { addSheet } from '#lib/stores/ui.svelte.ts';
+	import { addSheet, openKcalSheet } from '#lib/stores/ui.svelte.ts';
 	import type { FoodDTO, FoodSummary, OnlineSearchResult, SearchSections } from '#lib/types.ts';
 
 	let {
 		onselect,
+		date,
 		autofocus = false,
 		showLinks = true,
 		inputId = 'food-search'
 	}: {
 		onselect: (food: FoodSummary | FoodDTO) => void | Promise<void>;
+		/** the day new entries go to; enables logging calories only */
+		date?: string;
 		autofocus?: boolean;
 		showLinks?: boolean;
 		inputId?: string;
@@ -116,6 +119,12 @@
 		} catch {
 			barcodeState = { code, status: 'error' };
 		}
+	}
+
+	function logKcal() {
+		// iOS only opens the keyboard for focus() inside the tap handler → focus a proxy now
+		document.getElementById('focus-proxy')?.focus();
+		if (date) openKcalSheet(date);
 	}
 
 	function createWithBarcode(code: string) {
@@ -288,6 +297,16 @@
 
 	{#if showLinks}
 		<div class="group links">
+			{#if date}
+				<button class="row" onclick={logKcal} data-testid="log-kcal">
+					<Icon name="flash" />
+					<span class="grow">
+						<span class="row-title">{t('kcalEntry.open')}</span>
+						<span class="row-sub">{t('kcalEntry.openHint')}</span>
+					</span>
+					<span class="chev"><Icon name="chevronRight" size={16} /></span>
+				</button>
+			{/if}
 			<a
 				class="row"
 				href="/foods/new"
@@ -390,6 +409,9 @@
 	}
 	.links .row {
 		color: var(--tint);
+	}
+	.links .row-sub {
+		display: block;
 	}
 	.barcode-card {
 		background: var(--bg-elev);

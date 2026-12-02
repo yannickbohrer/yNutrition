@@ -154,6 +154,22 @@ export const de = {
 		per100: '/100 {unit}',
 		incomplete: 'unvollständig'
 	},
+	kcalEntry: {
+		open: 'Nur Kalorien eintragen',
+		openHint: 'Ohne Lebensmittel, wenn die Zeit fehlt',
+		title: 'Kalorien eintragen',
+		editTitle: 'Kalorien bearbeiten',
+		amountLabel: 'Energie in {unit}',
+		name: 'Bezeichnung',
+		namePlaceholder: 'Optional, z. B. Abendessen',
+		defaultName: 'Kalorien',
+		caloriesOnly: 'Nur Kalorien',
+		footer:
+			'Protein, Kohlenhydrate und Fett bleiben für diesen Eintrag offen. Sie zählen nicht als 0, der Tag gilt bei ihnen als unvollständig.',
+		invalid: 'Bitte eine Zahl bis {max} eingeben.',
+		added: '{energy} eingetragen',
+		error: 'Konnte nicht gesichert werden. Bitte erneut versuchen.'
+	},
 	source: {
 		swissfcd: 'CH',
 		off: 'OFF',

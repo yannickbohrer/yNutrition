@@ -4,7 +4,7 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createTestDb, type DB } from './db';
 import { foods, logEntries } from './db/schema';
-import { addEntry, deleteEntry, updateEntry } from './log';
+import { addEntry, addKcalEntry, deleteEntry, updateEntry } from './log';
 import { createCustomFood, saveRecipe } from './customFoods';
 import { setFavorite } from './foods/repo';
 import { addWeight, deleteWeight, restoreWeight, weightsPage } from './weights';
@@ -278,6 +278,8 @@ describe('incremental backups', () => {
 		);
 		updateEntry(e.id, { amount: 130 }, db);
 		deleteEntry(gone.id, db);
+		const q = addKcalEntry({ kcal: 900, name: 'Znacht', date: '2026-03-02', time: '19:00' }, db);
+		updateEntry(q.id, { amount: 1100 }, db);
 		addWeight({ date: '2026-03-02', kg: 80.5, note: 'morgens' }, db);
 		clock = '2026-03-02';
 		updateUserSettings({ targets: targets(1900) }, db);
@@ -301,7 +303,18 @@ describe('incremental backups', () => {
 			.run();
 		importBackup(JSON.parse(JSON.stringify(restored)), db2);
 		expect(comparable(exportBackup(db2))).toEqual(comparable(exportBackup(db)));
-		expect(db2.select().from(logEntries).all()).toHaveLength(2);
+		expect(db2.select().from(logEntries).all()).toHaveLength(3);
+		expect(
+			db2
+				.select()
+				.from(logEntries)
+				.all()
+				.find((x) => x.basis === 'kcal')
+		).toMatchObject({
+			amount: 1100,
+			foodName: 'Znacht',
+			foodId: null
+		});
 	});
 
 	it('starts a new chain each year and when the database lost its position', () => {

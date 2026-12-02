@@ -21,7 +21,7 @@
 
 <main class="page add-page">
 	<h1 class="large-title">{t('add.title')}</h1>
-	<AddPanel onselect={select} />
+	<AddPanel onselect={select} {date} />
 </main>
 
 <style>

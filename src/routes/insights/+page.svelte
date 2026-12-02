@@ -236,7 +236,8 @@
 		// a new metric starts from its natural order (highest / most recent first)
 		bdDir = 'desc';
 	}
-	function fmtQty(v: number, basis: 'g' | 'ml') {
+	function fmtQty(v: number, basis: 'g' | 'ml' | 'kcal') {
+		if (basis === 'kcal') return `${fmt(v)} kcal`;
 		if (v >= 1000) return `${fmt(v / 1000, 1)} ${basis === 'g' ? 'kg' : 'l'}`;
 		return `${fmtAmount(v)} ${basis}`;
 	}
@@ -250,6 +251,8 @@
 			case 'perServing':
 				return t('insights.metric.perServing', { v: `${fmtAmount(it.perServing)} ${u}` });
 			case 'per100':
+				// calories only: there is no weight to relate to
+				if (it.basis === 'kcal') return null;
 				return t('insights.metric.per100', { v: `${fmtAmount(it.per100)} ${u}`, b: it.basis });
 			case 'last': {
 				const sameYear = it.last.slice(0, 4) === app.today.slice(0, 4);
@@ -638,7 +641,9 @@
 							<li class="row bd-row">
 								<span class="rank tabular">{i + 1}</span>
 								<span class="grow">
-									<span class="row-title">{it.label}</span>
+									<span class="row-title"
+										>{it.key === 'kcal' ? t('kcalEntry.caloriesOnly') : it.label}</span
+									>
 									{#if line}<span class="row-sub tabular">{line}</span>{/if}
 									<span class="share-bar"><span style:width="{it.share}%"></span></span>
 								</span>

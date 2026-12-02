@@ -150,6 +150,22 @@ export const en: Messages = {
 		per100: '/100 {unit}',
 		incomplete: 'incomplete'
 	},
+	kcalEntry: {
+		open: 'Log calories only',
+		openHint: 'Without foods, when there is no time',
+		title: 'Log calories',
+		editTitle: 'Edit calories',
+		amountLabel: 'Energy in {unit}',
+		name: 'Label',
+		namePlaceholder: 'Optional, e.g. dinner',
+		defaultName: 'Calories',
+		caloriesOnly: 'Calories only',
+		footer:
+			"Protein, carbs and fat stay open for this entry. They don't count as 0; the day shows them as incomplete.",
+		invalid: 'Enter a number up to {max}.',
+		added: '{energy} logged',
+		error: "Couldn't save. Try again."
+	},
 	source: {
 		swissfcd: 'CH',
 		off: 'OFF',

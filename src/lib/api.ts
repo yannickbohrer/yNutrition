@@ -81,7 +81,9 @@ export const api = {
 	day: (date: string) => req<DaySummary>('GET', `/api/days/${date}`),
 	addEntry: (b: { foodId: number; amount: number; date: string; time: string }) =>
 		req<EntryDTO>('POST', '/api/entries', b),
-	updateEntry: (id: number, b: { amount?: number; date?: string; time?: string }) =>
+	addKcalEntry: (b: { kcal: number; name: string; date: string; time: string }) =>
+		req<EntryDTO>('POST', '/api/entries/kcal', b),
+	updateEntry: (id: number, b: { amount?: number; date?: string; time?: string; name?: string }) =>
 		req<EntryDTO>('PATCH', `/api/entries/${id}`, b),
 	deleteEntry: (id: number) => req<DeletedRow>('DELETE', `/api/entries/${id}`),
 	restoreEntry: (row: DeletedRow['row']) => req<EntryDTO>('POST', '/api/entries/restore', { row }),

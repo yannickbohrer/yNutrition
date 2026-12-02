@@ -143,7 +143,8 @@ export const logEntries = sqliteTable(
 		/** snapshot of the food at logging time, so history stays stable */
 		foodName: text('food_name').notNull(),
 		foodBrand: text('food_brand'),
-		basis: text('basis', { enum: ['g', 'ml'] })
+		/** 'kcal': logged as calories only; `amount` is the kcal and `per100` is per 100 kcal */
+		basis: text('basis', { enum: ['g', 'ml', 'kcal'] })
 			.notNull()
 			.default('g'),
 		amount: real('amount').notNull(),

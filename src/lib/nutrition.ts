@@ -11,6 +11,12 @@ export const KJ_PER_KCAL = 4.184;
 /** salt (g) = sodium (g) × 2.5 */
 export const SALT_PER_SODIUM = 2.5;
 
+/**
+ * `per100` of an entry logged as calories only (basis 'kcal'): its amount is the kcal, so the
+ * usual scaling yields the energy and every other nutrient stays unknown.
+ */
+export const KCAL_ONLY_PER100 = { energy_kcal: 100, energy_kj: 418.4 } as const;
+
 const round = (n: number, d = 4) => {
 	const f = 10 ** d;
 	return Math.round(n * f) / f;
@@ -201,9 +207,9 @@ export interface Contribution {
 	share: number;
 	/** times eaten: every log entry of the food in the range */
 	count: number;
-	/** g or ml eaten in total */
+	/** g or ml eaten in total (kcal for entries logged as calories only) */
 	amount: number;
-	basis: 'g' | 'ml';
+	basis: 'g' | 'ml' | 'kcal';
 	/** last date eaten, YYYY-MM-DD */
 	last: string;
 	/** nutrient per entry, over the entries that state the nutrient */
@@ -217,7 +223,7 @@ export interface ContributionInput {
 	label: string;
 	nutrients: Nutrients;
 	amount?: number;
-	basis?: 'g' | 'ml';
+	basis?: 'g' | 'ml' | 'kcal';
 	date?: string;
 }
 

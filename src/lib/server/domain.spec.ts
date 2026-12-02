@@ -1,7 +1,15 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestDb, type DB } from './db';
 import { foods } from './db/schema';
-import { addEntry, copyEntries, deleteEntry, getDay, restoreEntry, updateEntry } from './log';
+import {
+	addEntry,
+	addKcalEntry,
+	copyEntries,
+	deleteEntry,
+	getDay,
+	restoreEntry,
+	updateEntry
+} from './log';
 import {
 	createCustomFood,
 	deleteFood,
@@ -94,6 +102,66 @@ describe('log entries', () => {
 		expect(() =>
 			addEntry({ foodId: 9999, amount: 1, date: '2026-02-03', time: '08:00' }, 'de', db)
 		).toThrow();
+	});
+});
+
+describe('calories-only entries', () => {
+	it('count their kcal and leave every other nutrient unknown', () => {
+		addEntry({ foodId: bread, amount: 100, date: '2026-03-01', time: '08:00' }, 'de', db);
+		const q = addKcalEntry({ kcal: 2500, date: '2026-03-01', time: '20:00' }, db);
+		expect(q).toMatchObject({ basis: 'kcal', amount: 2500, name: '', foodId: null });
+		expect(q.nutrients.energy_kcal).toBe(2500);
+		expect(q.nutrients.protein).toBeUndefined();
+		const day = getDay('2026-03-01', db);
+		expect(day.totals.energy_kcal).toBe(240 + 2500);
+		// protein stays the known 8 g from the bread, flagged as incomplete, never padded with 0
+		expect(day.totals.protein).toBe(8);
+		expect(day.missing.protein).toBe(1);
+	});
+	it('edit amount and label; a food entry keeps its snapshot name', () => {
+		const q = addKcalEntry(
+			{ kcal: 800, name: ' Restaurant ', date: '2026-03-01', time: '19:00' },
+			db
+		);
+		expect(q.name).toBe('Restaurant');
+		const u = updateEntry(q.id, { amount: 950, name: 'Pizza' }, db)!;
+		expect(u).toMatchObject({ amount: 950, name: 'Pizza', basis: 'kcal' });
+		expect(u.nutrients.energy_kcal).toBe(950);
+		const f = addEntry({ foodId: apple, amount: 100, date: '2026-03-01', time: '08:00' }, 'de', db);
+		expect(updateEntry(f.id, { name: 'Birne' }, db)!.name).toBe('Apfel, roh');
+	});
+	it('survive delete/undo, copying and a backup round trip', () => {
+		const q = addKcalEntry(
+			{ kcal: 3000, name: 'Ganzer Tag', date: '2026-03-01', time: '12:00' },
+			db
+		);
+		restoreEntry(deleteEntry(q.id, db)!, db);
+		expect(getDay('2026-03-01', db).entries[0]).toMatchObject({ basis: 'kcal', amount: 3000 });
+		const [c] = copyEntries([q.id], '2026-03-02', null, db);
+		expect(c).toMatchObject({ basis: 'kcal', amount: 3000, name: 'Ganzer Tag' });
+
+		const db2 = createTestDb();
+		importBackup(JSON.parse(JSON.stringify(exportBackup(db))), db2);
+		const e = getDay('2026-03-01', db2).entries[0];
+		expect(e).toMatchObject({ basis: 'kcal', amount: 3000, name: 'Ganzer Tag' });
+		expect(e.nutrients.energy_kcal).toBe(3000);
+	});
+	it('validates input', () => {
+		const at = { date: '2026-03-01', time: '12:00' };
+		expect(() => addKcalEntry({ kcal: 0, ...at }, db)).toThrow();
+		expect(() => addKcalEntry({ kcal: Number.NaN, ...at }, db)).toThrow();
+		expect(() => addKcalEntry({ kcal: 20001, ...at }, db)).toThrow();
+		expect(() => addKcalEntry({ kcal: 500, date: '2026-02-30', time: '12:00' }, db)).toThrow();
+		expect(() => addKcalEntry({ kcal: 500, name: 5 as unknown as string, ...at }, db)).toThrow();
+		expect(addKcalEntry({ kcal: 500, name: 'x'.repeat(200), ...at }, db).name).toHaveLength(100);
+	});
+	it('form one group in the energy breakdown', () => {
+		addKcalEntry({ kcal: 1000, name: 'A', date: '2026-03-01', time: '12:00' }, db);
+		addKcalEntry({ kcal: 500, name: 'B', date: '2026-03-02', time: '12:00' }, db);
+		addEntry({ foodId: bread, amount: 100, date: '2026-03-02', time: '08:00' }, 'de', db);
+		const b = breakdown('2026-03-01', '2026-03-02', 'energy_kcal', db);
+		expect(b.items[0]).toMatchObject({ key: 'kcal', value: 1500, count: 2, basis: 'kcal' });
+		expect(b.items).toHaveLength(2);
 	});
 });
 

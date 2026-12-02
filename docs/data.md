@@ -32,6 +32,11 @@ of backups. ² Never exported.
   Aggregates report how many items lack each nutrient; recipes carry a `partial` list.
 - **Log entries snapshot the food** (`food_name`, `food_brand`, `per100`), so editing or deleting
   a food never rewrites history. `food_id` becomes `NULL` when the food is gone.
+- **Calories-only entries** (logged without a food, for untracked meals or days) have
+  `basis = 'kcal'`: `amount` is the kcal, `per100` is `{ energy_kcal: 100, energy_kj: 418.4 }`,
+  `food_id` is `NULL` and `food_name` is an optional label (`''` shows a default name). Every
+  other nutrient stays unknown, so the day's macros show as incomplete. No extra column: the
+  journal, backups and imports carry `basis` as is.
 - **Foods are soft-deleted** (`deleted_at`), because entries and recipes may still refer to them.
 - **Dates are local strings** (`YYYY-MM-DD`, `HH:MM`) in Europe/Zurich. A day is local midnight
   to midnight.

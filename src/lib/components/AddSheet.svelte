@@ -30,7 +30,7 @@
 		</div>
 	{/snippet}
 	{#if addSheet.open}
-		<AddPanel onselect={select} autofocus inputId="sheet-search" />
+		<AddPanel onselect={select} {date} autofocus inputId="sheet-search" />
 	{/if}
 </Sheet>
 

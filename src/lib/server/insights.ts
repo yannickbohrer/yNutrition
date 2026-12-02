@@ -236,8 +236,9 @@ export function breakdown(from: string, to: string, nutrient: NutrientKey, db: D
 	const missing = entries.filter((e) => e.nutrients[nutrient] === undefined).length;
 	const ranked = rankContributions(
 		entries.map((e) => ({
-			key: e.foodId !== null ? `f${e.foodId}` : `n${e.name}`,
-			label: e.name,
+			// calories-only entries form one group, whatever their labels
+			key: e.basis === 'kcal' ? 'kcal' : e.foodId !== null ? `f${e.foodId}` : `n${e.name}`,
+			label: e.basis === 'kcal' ? '' : e.name,
 			nutrients: e.nutrients,
 			amount: e.amount,
 			basis: e.basis,

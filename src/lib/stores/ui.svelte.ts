@@ -1,5 +1,5 @@
 /** Global UI state: toasts, add sheet, portion picker. */
-import type { FoodDTO } from '../types';
+import type { EntryDTO, FoodDTO } from '../types';
 
 // ---------------- toasts ----------------
 export interface Toast {
@@ -34,6 +34,23 @@ export const addSheet = $state<{ open: boolean; date: string | null }>({ open: f
 export function openAddSheet(date: string) {
 	addSheet.date = date;
 	addSheet.open = true;
+}
+
+// ---------------- calories-only sheet ----------------
+/** Log calories without a food (new entry for `date`), or edit such an entry. */
+export const kcalSheet = $state<{ date: string | null; entry: EntryDTO | null }>({
+	date: null,
+	entry: null
+});
+
+export function openKcalSheet(date: string, entry: EntryDTO | null = null) {
+	kcalSheet.entry = entry;
+	kcalSheet.date = date;
+}
+
+export function closeKcalSheet() {
+	kcalSheet.date = null;
+	kcalSheet.entry = null;
 }
 
 // ---------------- portion picker ----------------

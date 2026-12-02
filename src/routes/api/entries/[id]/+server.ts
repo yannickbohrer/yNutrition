@@ -5,7 +5,9 @@ import { handle, intParam, readJson } from '#lib/server/http.ts';
 
 export const PATCH: RequestHandler = async (event) => {
 	const id = intParam(event.params.id);
-	const b = await readJson<{ amount?: number; date?: string; time?: string }>(event);
+	const b = await readJson<{ amount?: number; date?: string; time?: string; name?: string | null }>(
+		event
+	);
 	const e = handle(() => updateEntry(id, b));
 	if (!e) error(404, 'not found');
 	return json(e);

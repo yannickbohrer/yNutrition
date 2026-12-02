@@ -6,6 +6,7 @@
 	import { app } from '#lib/stores/app.svelte.ts';
 	import { bumpData, toast } from '#lib/stores/ui.svelte.ts';
 	import { addDays, isDate, nowTimeLocal } from '#lib/dates.ts';
+	import { entryName } from '#lib/logging.ts';
 	import { fmt, fmtDate, t, type MessageKey } from '#lib/i18n/index.svelte.ts';
 	import type { DaySummary, EntryDTO } from '#lib/types.ts';
 
@@ -119,13 +120,17 @@
 							type="checkbox"
 							checked={selected.has(e.id)}
 							onchange={() => toggle(e.id)}
-							aria-label={e.name}
+							aria-label={entryName(e)}
 							data-testid="copy-check"
 						/>
 						<span class="time tabular">{e.time}</span>
 						<span class="grow">
-							<span class="row-title">{e.name}</span>
-							<span class="row-sub tabular">{fmt(e.amount, 1)} {e.basis}</span>
+							<span class="row-title">{entryName(e)}</span>
+							<span class="row-sub tabular"
+								>{e.basis === 'kcal'
+									? t('kcalEntry.caloriesOnly')
+									: `${fmt(e.amount, 1)} ${e.basis}`}</span
+							>
 						</span>
 						<span class="tabular">{fmt(e.nutrients.energy_kcal ?? 0)} kcal</span>
 					</label>

@@ -24,7 +24,7 @@ import {
 } from './settings';
 import type { UserSettings } from '../types';
 import { isDate, isTime } from '../dates';
-import { ValidationError } from './log';
+import { entryBasis, ValidationError } from './log';
 
 /** 2: adds `targetHistory` (version 1 files are still accepted). */
 export const BACKUP_VERSION = 2;
@@ -72,7 +72,8 @@ export interface Backup {
 		food: Ref | null;
 		foodName: string;
 		foodBrand: string | null;
-		basis: 'g' | 'ml';
+		/** 'kcal' = logged as calories only (amount in kcal) */
+		basis: 'g' | 'ml' | 'kcal';
 		amount: number;
 		per100: Record<string, number>;
 		partial: string[] | null;
@@ -315,7 +316,7 @@ export function importBackup(input: unknown, db: DB = getDb()) {
 					foodId: id(e.food) ?? null,
 					foodName: String(e.foodName ?? '?').slice(0, 300),
 					foodBrand: optStr(e.foodBrand, 100),
-					basis: e.basis === 'ml' ? 'ml' : 'g',
+					basis: entryBasis(e.basis),
 					amount: num(e.amount, 0.1, 20000),
 					per100: sanitizeNutrients(e.per100),
 					partial: partialKeys(e.partial),

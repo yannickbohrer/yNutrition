@@ -9,7 +9,7 @@
 	import { scrollIndicator } from '#lib/scroll.ts';
 	import { app } from '#lib/stores/app.svelte.ts';
 	import { bumpData, dataVersion, openAddSheet, toast } from '#lib/stores/ui.svelte.ts';
-	import { editEntry, logFood } from '#lib/logging.ts';
+	import { editEntry, entryName, logFood } from '#lib/logging.ts';
 	import { viewport } from '#lib/stores/viewport.svelte.ts';
 	import { fmt, fmtDate, t } from '#lib/i18n/index.svelte.ts';
 	import { addDays } from '#lib/dates.ts';
@@ -109,7 +109,7 @@
 		try {
 			const { row } = await api.deleteEntry(entry.id);
 			await refresh();
-			toast(t('day.deletedEntry', { name: entry.name }), {
+			toast(t('day.deletedEntry', { name: entryName(entry) }), {
 				action: {
 					label: t('app.undo'),
 					run: async () => {
@@ -373,7 +373,7 @@
 			data-testid="inline-add"
 		>
 			<h2 class="add-title">{addTitle}</h2>
-			<AddPanel onselect={inlineSelect} inputId="inline-search" />
+			<AddPanel onselect={inlineSelect} {date} inputId="inline-search" />
 		</aside>
 	{/if}
 </main>

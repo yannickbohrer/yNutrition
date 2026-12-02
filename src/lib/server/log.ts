@@ -2,7 +2,7 @@
 import { and, asc, between, eq, inArray } from 'drizzle-orm';
 import { getDb, type DB } from './db';
 import { foods, logEntries, type LogEntryRow } from './db/schema';
-import { aggregate, scaleNutrients } from '../nutrition';
+import { aggregate, KCAL_ONLY_PER100, scaleNutrients } from '../nutrition';
 import type { DaySummary, EntryDTO, Lang } from '../types';
 import { foodName, getFoodRow } from './foods/repo';
 import { isDate, isTime } from '../dates';
@@ -15,6 +15,13 @@ export function validAmount(a: unknown): number {
 	const n = Number(a);
 	if (!Number.isFinite(n) || n <= 0 || n > 20000) throw new ValidationError('invalid amount');
 	return Math.round(n * 10) / 10;
+}
+
+/** The optional label of an entry logged as calories only; '' shows the default name. */
+function validLabel(n: unknown): string {
+	if (n === undefined || n === null) return '';
+	if (typeof n !== 'string') throw new ValidationError('invalid name');
+	return n.trim().slice(0, 100);
 }
 
 export function toEntryDTO(r: LogEntryRow, source: EntryDTO['source'] = null): EntryDTO {
@@ -100,13 +107,55 @@ export function addEntry(input: NewEntryInput, lang: Lang, db: DB = getDb()): En
 	return withSources([row], db)[0];
 }
 
+export interface NewKcalEntryInput {
+	kcal: number;
+	/** optional label, e.g. "Dinner out" */
+	name?: string | null;
+	date: string;
+	time: string;
+}
+
+/**
+ * Log calories only, without a food: the amount is the kcal (basis 'kcal'), so every other
+ * nutrient stays unknown and the day's totals flag them as incomplete instead of counting 0.
+ */
+export function addKcalEntry(input: NewKcalEntryInput, db: DB = getDb()): EntryDTO {
+	if (!isDate(input.date) || !isTime(input.time)) throw new ValidationError('invalid date/time');
+	const row = db
+		.insert(logEntries)
+		.values({
+			date: input.date,
+			time: input.time,
+			foodId: null,
+			foodName: validLabel(input.name),
+			foodBrand: null,
+			basis: 'kcal',
+			amount: validAmount(input.kcal),
+			per100: { ...KCAL_ONLY_PER100 },
+			partial: null,
+			createdAt: Date.now()
+		})
+		.returning()
+		.get();
+	return toEntryDTO(row);
+}
+
 export function updateEntry(
 	id: number,
-	patch: { amount?: number; date?: string; time?: string },
+	patch: { amount?: number; date?: string; time?: string; name?: string | null },
 	db: DB = getDb()
 ): EntryDTO | null {
 	const set: Partial<LogEntryRow> = {};
 	if (patch.amount !== undefined) set.amount = validAmount(patch.amount);
+	if (patch.name !== undefined) {
+		// only a calories-only entry has a free label; food entries keep their snapshot name
+		const r = db
+			.select({ basis: logEntries.basis })
+			.from(logEntries)
+			.where(eq(logEntries.id, id))
+			.get();
+		if (r?.basis === 'kcal') set.foodName = validLabel(patch.name);
+	}
 	if (patch.date !== undefined) {
 		if (!isDate(patch.date)) throw new ValidationError('invalid date');
 		set.date = patch.date;
@@ -127,6 +176,10 @@ export function deleteEntry(id: number, db: DB = getDb()): LogEntryRow | null {
 	return r;
 }
 
+export function entryBasis(b: unknown): LogEntryRow['basis'] {
+	return b === 'ml' || b === 'kcal' ? b : 'g';
+}
+
 /** Undo a deletion: re-insert the row with its original id. */
 export function restoreEntry(row: LogEntryRow, db: DB = getDb()): EntryDTO {
 	if (!isDate(row.date) || !isTime(row.time)) throw new ValidationError('invalid entry');
@@ -140,7 +193,7 @@ export function restoreEntry(row: LogEntryRow, db: DB = getDb()): EntryDTO {
 			foodId,
 			foodName: String(row.foodName).slice(0, 300),
 			foodBrand: row.foodBrand,
-			basis: row.basis === 'ml' ? 'ml' : 'g',
+			basis: entryBasis(row.basis),
 			amount: validAmount(row.amount),
 			per100: row.per100 ?? {},
 			partial: row.partial ?? null,

@@ -44,6 +44,11 @@ Decisions made during implementation, especially where the brief left room or re
   preference, name length).
 - **Log entries snapshot** the food name and per-100 values, so editing a custom food doesn't
   rewrite history. Recipes, however, _are_ recomputed when an ingredient custom food changes.
+- **Calories-only entries** reuse `log_entries` with `basis = 'kcal'` (amount in kcal, per-100
+  values per 100 kcal) instead of a new column or table. Totals, editing, copying, undo, the
+  journal and backups all work unchanged, and no new backup chain is needed. Their macros are
+  unknown, not 0: a day logged as "3000 kcal" shows its protein as incomplete rather than
+  pretending the user ate none. In the Insights breakdown they form one "Calories only" group.
 - **Portion presets** (`data/portion-presets.json`, 204 rules) match food names by regex. German
   names are tried against all rules first, then English (USDA). They're applied at read time,
   so editing the file needs no re-import. `ml` presets are converted with the food's density.
